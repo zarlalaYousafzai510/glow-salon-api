@@ -1,0 +1,220 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Glow Salon Booking API",
+        "description": "API documentation for the Glow Beauty Salon Booking System.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000",
+            "description": "Local Laravel Server"
+        }
+    ],
+    "paths": {
+        "/api/bookings": {
+            "get": {
+                "summary": "Get all bookings",
+                "operationId": "11b92468cbf611ae1335e5074d55fa87",
+                "responses": {
+                    "200": {
+                        "description": "Bookings retrieved successfully"
+                    }
+                }
+            },
+            "post": {
+                "summary": "Create a new booking",
+                "operationId": "76c80b8240e24508bca6ae2c5160c4d4",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "service_id",
+                                    "staff_id",
+                                    "customer_name",
+                                    "customer_email",
+                                    "booking_date",
+                                    "start_time"
+                                ],
+                                "properties": {
+                                    "service_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "staff_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "customer_name": {
+                                        "type": "string",
+                                        "example": "Ali Khan"
+                                    },
+                                    "customer_email": {
+                                        "type": "string",
+                                        "example": "ali@example.com"
+                                    },
+                                    "customer_phone": {
+                                        "type": "string",
+                                        "example": "03001234567",
+                                        "nullable": true
+                                    },
+                                    "booking_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-07"
+                                    },
+                                    "start_time": {
+                                        "type": "string",
+                                        "example": "10:00"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Booking created successfully"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/bookings/{booking}": {
+            "get": {
+                "summary": "Get a booking by ID",
+                "operationId": "c43ab102ae1b7ca85021169a1eae7c11",
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Booking found"
+                    },
+                    "404": {
+                        "description": "Booking not found"
+                    }
+                }
+            },
+            "put": {
+                "summary": "Update a booking",
+                "operationId": "a59677224da522948adf5f4022be5dcc",
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "service_id",
+                                    "staff_id",
+                                    "customer_name",
+                                    "customer_email",
+                                    "booking_date",
+                                    "start_time"
+                                ],
+                                "properties": {
+                                    "service_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "staff_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "customer_name": {
+                                        "type": "string",
+                                        "example": "Ali Khan"
+                                    },
+                                    "customer_email": {
+                                        "type": "string",
+                                        "example": "ali@example.com"
+                                    },
+                                    "customer_phone": {
+                                        "type": "string",
+                                        "example": "03001234567",
+                                        "nullable": true
+                                    },
+                                    "booking_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-07"
+                                    },
+                                    "start_time": {
+                                        "type": "string",
+                                        "example": "10:00"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "confirmed",
+                                        "enum": [
+                                            "pending",
+                                            "confirmed",
+                                            "cancelled",
+                                            "completed"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Booking updated successfully"
+                    },
+                    "404": {
+                        "description": "Booking not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            },
+            "delete": {
+                "summary": "Delete a booking",
+                "operationId": "156e867432d326b4cb48220f4a720d16",
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Booking deleted successfully"
+                    },
+                    "404": {
+                        "description": "Booking not found"
+                    }
+                }
+            }
+        }
+    }
+}
