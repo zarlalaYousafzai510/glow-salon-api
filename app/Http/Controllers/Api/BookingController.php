@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Api;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,7 @@ class BookingController extends Controller
             ->select(
                 'bookings.*',
                 'services.name as service_name',
+                'services.price as service_price',
                 'staff.name as staff_name'
             )
             ->orderBy('bookings.booking_date')
@@ -67,6 +69,19 @@ class BookingController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => 'This staff member is not available.'
+                ], 422);
+            }
+
+            // CHECK ADMIN-BLOCKED DATE
+            $availability = DB::table('staff_availabilities')
+                ->where('staff_id', $validated['staff_id'])
+                ->where('availability_date', $validated['booking_date'])
+                ->first();
+
+            if ($availability && !$availability->is_available) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This staff member is unavailable on the selected date. Please choose another date.'
                 ], 422);
             }
 
@@ -172,7 +187,7 @@ class BookingController extends Controller
         ], 200);
     }
 
-    // Update booking (admin only; supports partial PATCH)
+    // Update booking (admin only)
     public function update(Request $request, string $id)
     {
         $booking = DB::table('bookings')
@@ -199,7 +214,6 @@ class BookingController extends Controller
 
         $data = array_merge((array) $booking, $validated);
 
-        // If only status is being changed, retain existing booking details
         $service = DB::table('services')
             ->where('id', $data['service_id'])
             ->first();
@@ -220,6 +234,23 @@ class BookingController extends Controller
                 'success' => false,
                 'message' => 'This staff member is not available.'
             ], 422);
+        }
+
+        // Check date-specific availability
+        // Skip this check when cancelling a booking
+        if ($data['status'] !== 'cancelled') {
+
+            $availability = DB::table('staff_availabilities')
+                ->where('staff_id', $data['staff_id'])
+                ->where('availability_date', $data['booking_date'])
+                ->first();
+
+            if ($availability && !$availability->is_available) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This staff member is unavailable on the selected date.'
+                ], 422);
+            }
         }
 
         $startTime = Carbon::createFromFormat(
@@ -243,6 +274,7 @@ class BookingController extends Controller
                 ], 422);
             }
 
+            // Check overlapping bookings
             $conflict = DB::table('bookings')
                 ->where('staff_id', $data['staff_id'])
                 ->where('booking_date', $data['booking_date'])
@@ -260,6 +292,7 @@ class BookingController extends Controller
             }
         }
 
+        // Update booking
         DB::table('bookings')
             ->where('id', $id)
             ->update([

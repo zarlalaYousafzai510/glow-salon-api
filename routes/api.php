@@ -42,10 +42,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('bookings', BookingController::class)
             ->except(['store']);
 
-        // Manage staff availability
+        // Manage date-specific staff availability
+        Route::get('/staff/{id}/availability', [
+          StaffController::class,
+           'getAvailability'
+       ]);
+
         Route::patch('/staff/{id}/availability', [
-            StaffController::class,
-            'updateAvailability'
-        ]);
+         StaffController::class,
+           'updateAvailability'
+    ]);
     });
 });

@@ -26,11 +26,14 @@ return Application::configure(basePath: dirname(__DIR__))
             AuthenticationException $exception,
             $request
         ) {
-            if ($request->is('api/*')) {
+            if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json([
-                    'message' => 'Unauthenticated.'
+                    'success' => false,
+                    'message' => 'Unauthenticated. Please log in.',
                 ], 401);
             }
+
+            return null;
         });
 
     })->create();
