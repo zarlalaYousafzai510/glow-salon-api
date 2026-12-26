@@ -1,59 +1,159 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Glow Beauty Salon Booking System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A full stack salon booking application built for the Ezitech Full Stack Development internship. Customers can browse services and staff, create an account, and book an appointment. An authenticated admin can review and manage bookings and staff availability.
 
-## About Laravel
+## Live application
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Customer website: https://glow-beauty-salon-booking.vercel.app/
+- Laravel API: https://glow-salon-api.wasmer.app/api
+- API health/catalog checks: `/services` and `/staff` (append each path to the API URL)
+- Frontend repository: https://github.com/zarlalaYousafzai510/glow-beauty-salon-booking
+- Backend repository (this repository): https://github.com/zarlalaYousafzai510/glow-salon-api
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Architecture
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- The separate `glow-beauty-salon-booking` repository contains the React 19 + Vite app deployed to Vercel.
+- This repository root: Laravel 12 REST API with Sanctum token authentication, deployed to Wasmer.
+- TiDB Cloud Starter: MySQL-compatible production database. Laravel migrations create the schema and the starter catalog migration adds sample services and staff during deployment.
 
-## Learning Laravel
+The production frontend API base URL is set in `src/api.js` in the frontend repository. In local development, `VITE_API_URL` can override the local API URL.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Prerequisites
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.2 or newer and Composer
+- Node.js 20.19+ or 22.12+ and npm (Vite 8 requirement)
+- Git
+- SQLite for the simplest local setup, or a MySQL-compatible database such as TiDB
 
-## Laravel Sponsors
+## Run locally with SQLite
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Open two terminals from the backend repository root.
 
-### Premium Partners
+### Terminal 1: backend API
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+git clone https://github.com/zarlalaYousafzai510/glow-salon-api.git
+cd glow-salon-api
+composer install
+copy .env.example .env
+php artisan key:generate
+```
 
-## Contributing
+On macOS/Linux, use `cp .env.example .env` instead of `copy`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Set these values in `.env` for SQLite:
 
-## Code of Conduct
+```dotenv
+APP_NAME="Glow Beauty Salon"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+DB_CONNECTION=sqlite
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Create the empty SQLite file if it does not exist:
 
-## Security Vulnerabilities
+```bash
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+php artisan migrate --seed
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+The API is now at `http://127.0.0.1:8000/api`.
 
-## License
+### Terminal 2: frontend
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+git clone https://github.com/zarlalaYousafzai510/glow-beauty-salon-booking.git
+cd glow-beauty-salon-booking
+npm install
+```
+
+Create `.env.local` in the frontend folder:
+
+```dotenv
+VITE_API_URL=http://127.0.0.1:8000/api
+```
+
+Then start Vite:
+
+```bash
+npm run dev
+```
+
+Open the local URL printed by Vite, usually `http://localhost:5173`.
+
+## Production environment variables
+
+Configure secrets in the host dashboard, not in Git. Never commit `.env`, database passwords, tokens, or `APP_KEY`.
+
+### Wasmer backend
+
+Set the Laravel production environment in Wasmer's app environment settings:
+
+```dotenv
+APP_NAME="Glow Beauty Salon"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://glow-salon-api.wasmer.app
+APP_KEY=<generated Laravel application key>
+DB_CONNECTION=mysql
+DB_HOST=<TiDB host>
+DB_PORT=4000
+DB_DATABASE=<TiDB database name>
+DB_USERNAME=<TiDB username>
+DB_PASSWORD=<TiDB password>
+```
+
+Use the TiDB connection details shown in TiDB Cloud. Keep TLS enabled for the database connection. Wasmer starts the app with `php artisan migrate --force` before serving HTTP, so schema changes are applied during deployment. Do not put production credentials in this README or frontend variables.
+
+### Vercel frontend
+
+The deployed frontend currently points to the Wasmer API in `src/api.js`; no secret belongs in Vercel for this public API URL. For local development, set `VITE_API_URL` as shown above. If changing the production API host, update `src/api.js` and redeploy the Vercel project.
+
+## Booking and admin usage
+
+1. Open the live website and choose a service and stylist.
+2. Fill in the booking form and submit. Registration/login is available from the site navigation; authenticated customer bookings are sent to the API.
+3. Sign in with the separately provisioned admin account to open the admin dashboard and review/manage bookings and staff availability.
+
+Public registration always creates a customer. It cannot grant admin privileges. For local development only, an authorized developer can register a user, then promote that account in Laravel Tinker:
+
+```bash
+php artisan tinker
+```
+
+```php
+$user = App\Models\User::where('email', 'admin@example.test')->first();
+$user->role = 'admin';
+$user->save();
+```
+
+Use a private, strong password and a trusted database/admin process for production account provisioning. Never share an admin password in GitHub or this README.
+
+## API overview
+
+- `POST /api/register` — create a customer account (`name`, `email`, `password`, `password_confirmation`).
+- `POST /api/login` — receive a Sanctum bearer token.
+- `GET /api/services` — list active salon services.
+- `GET /api/staff` — list staff.
+- `POST /api/bookings` — create a booking (authenticated customer).
+- `GET /api/my-bookings` — list the signed-in customer's bookings.
+- Admin-only `/api/bookings` routes — list, inspect, update, and delete bookings.
+- Admin-only `/api/staff/{id}/availability` routes — view/update staff availability.
+
+Protected endpoints require `Authorization: Bearer <token>` and JSON requests accept/return JSON. Admin endpoints require a user whose database role is `admin`.
+
+## Deployment and troubleshooting
+
+- Wasmer backend app: https://glow-salon-api.wasmer.app/
+- Vercel frontend: https://glow-beauty-salon-booking.vercel.app/
+- If services/staff do not appear, open `/api/services` and `/api/staff` on the API host and check Wasmer deployment logs and TiDB credentials.
+- If browser requests fail, verify the backend CORS allow-list includes the exact Vercel production origin and that the latest backend deployment is Ready.
+- If a booking fails, check that the user is logged in, the selected service/staff/date/time are valid, and the API response shown in the browser.
+- Never use `APP_DEBUG=true` in production.
+
+## Repositories
+
+The frontend and backend are maintained in separate GitHub repositories. This backend repository is the main handoff URL; the frontend repository is linked above and in the task description.
+
