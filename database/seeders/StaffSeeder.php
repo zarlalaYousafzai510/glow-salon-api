@@ -8,7 +8,7 @@ class StaffSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('staff')->insert([
+        $staffMembers = [
             [
                 'name' => 'Ayesha Khan',
                 'email' => 'ayesha@glowsalon.com',
@@ -36,6 +36,16 @@ class StaffSeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
-        ]);
+        ];
+
+        foreach ($staffMembers as $staffMember) {
+            $exists = DB::table('staff')
+                ->where('email', $staffMember['email'])
+                ->exists();
+
+            if (!$exists) {
+                DB::table('staff')->insert($staffMember);
+            }
+        }
     }
 }

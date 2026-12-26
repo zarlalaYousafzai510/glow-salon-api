@@ -8,7 +8,7 @@ class ServiceSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('services')->insert([
+        $services = [
             [
                 'name' => 'Haircut',
                 'description' => 'Professional hair cutting and styling',
@@ -54,6 +54,16 @@ class ServiceSeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
-        ]);
+        ];
+
+        foreach ($services as $service) {
+            $exists = DB::table('services')
+                ->where('name', $service['name'])
+                ->exists();
+
+            if (!$exists) {
+                DB::table('services')->insert($service);
+            }
+        }
     }
 }
