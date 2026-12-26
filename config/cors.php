@@ -5,7 +5,10 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [env('FRONTEND_URL', 'https://glow-beauty-salon-booking.vercel.app')],
+    'allowed_origins' => array_values(array_unique(array_filter([
+        env('FRONTEND_URL'),
+        'https://glow-beauty-salon-booking.vercel.app',
+    ]))),
 
     'allowed_origins_patterns' => [],
 
