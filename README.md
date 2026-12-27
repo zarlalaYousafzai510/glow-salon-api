@@ -2,9 +2,14 @@
 
 A full stack salon booking application built for the Ezitech Full Stack Development internship. Customers can browse services and staff, create an account, and book an appointment. An authenticated admin can review and manage bookings and staff availability.
 
+## Demo Video
+
+Watch the project demonstration: [Glow Beauty Salon Booking System Demo](https://drive.google.com/file/d/1vSfsu25yhkfW0-BU64o2cXPcvdUrlXYI/view?usp=sharing)
+
 ## Live application
 
 - Customer website: https://glow-beauty-salon-booking.vercel.app/
+- Admin Dashboard: https://glow-beauty-salon-booking.vercel.app/admin
 - Laravel API: https://glow-salon-api.wasmer.app/api
 - API health/catalog checks: `/services` and `/staff` (append each path to the API URL)
 - Frontend repository: https://github.com/zarlalaYousafzai510/glow-beauty-salon-booking
